@@ -54,7 +54,7 @@ export const authService = {
   async login(restaurantId: number, username: string, password: string): Promise<{ user: SafeUser; token: string }> {
     const user = await prisma.user.findUnique({
       where: { restaurantId_username: { restaurantId, username } },
-      include: { roleRef: true },
+      include: { roleRef: true, restaurant: { select: { active: true } } },
     });
 
     // Genérico para no filtrar si el usuario existe o no
@@ -65,6 +65,12 @@ export const authService = {
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) {
       throw HttpError.unauthorized('Usuario o contraseña incorrectos');
+    }
+
+    // Recién con la contraseña correcta se dice por qué no entra: sin credenciales
+    // no se puede averiguar qué restaurantes están dados de baja.
+    if (!user.restaurant.active) {
+      throw HttpError.forbidden('El acceso de este restaurante está suspendido. Comunicate con el soporte de RestOS.');
     }
 
     const role = await resolveRole(user);
@@ -79,7 +85,10 @@ export const authService = {
   },
 
   async getMe(userId: number, restaurantId: number): Promise<SafeUser> {
-    const user = await prisma.user.findFirst({ where: { id: userId, restaurantId }, include: { roleRef: true } });
+    const user = await prisma.user.findFirst({
+      where: { id: userId, restaurantId, restaurant: { active: true } },
+      include: { roleRef: true },
+    });
     if (!user || !user.active) throw HttpError.unauthorized('Sesión inválida');
     return toSafeUser(user, await resolveRole(user));
   },

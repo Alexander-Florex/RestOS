@@ -11,6 +11,7 @@ import { WaiterMobileView } from './components/WaiterMobileView';
 import { ConfirmDialogProvider } from './components/ui/confirm-dialog';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { PendingOrders } from './components/PendingOrders';
+import { SuperAdminPage } from './pages/SuperAdminPage';
 
 function AuthGate() {
   const { user, loading, can } = useAuth();
@@ -44,11 +45,14 @@ function AuthGate() {
   );
 }
 
+/** Panel del super administrador: ruta propia, fuera de la sesión de los restaurantes. */
+const IS_SUPERADMIN = window.location.pathname.replace(/\/+$/, '') === '/superadmin';
+
 export default function App() {
   return (
     <AuthProvider>
       <ConfirmDialogProvider>
-        <AuthGate />
+        {IS_SUPERADMIN ? <SuperAdminPage /> : <AuthGate />}
         <Toaster
           theme="dark"
           position="top-center"

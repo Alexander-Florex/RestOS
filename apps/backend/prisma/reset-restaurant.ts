@@ -23,10 +23,8 @@
 // Si no se pasa --id, se crea uno nuevo con id autogenerado.
 // ──────────────────────────────────────────────
 import 'dotenv/config';
-import { PrismaClient, UserRole } from '@prisma/client';
-import { SYSTEM_ROLES, type SystemRoleKey } from '../src/lib/permissions.js';
-import { createDefaultStorageAreas } from '../src/lib/default-storage-areas.js';
-import bcrypt from 'bcryptjs';
+import { PrismaClient } from '@prisma/client';
+import { provisionRestaurant } from '../src/lib/provision-restaurant.js';
 
 const prisma = new PrismaClient();
 const ROUNDS = Number(process.env.BCRYPT_ROUNDS || 10);
@@ -80,34 +78,11 @@ async function main() {
     }
   }
 
-  const restaurant = await prisma.restaurant.create({
-    data: { ...(id ? { id } : {}), name, email, phone, address },
-  });
+  const { restaurant, admin } = await prisma.$transaction((tx) => provisionRestaurant(tx, {
+    id, name, email, phone, address,
+    admin: { username: adminUser, password: adminPass, name: adminName },
+  }, ROUNDS));
   console.log(`🏠  Restaurante creado: #${restaurant.id} — "${restaurant.name}"`);
-
-  // Roles de sistema: Administrador, Mesero y Cajero
-  let adminRoleId = 0;
-  for (const key of Object.keys(SYSTEM_ROLES) as SystemRoleKey[]) {
-    const def = SYSTEM_ROLES[key];
-    const role = await prisma.role.create({ data: { restaurantId: restaurant.id, key, name: def.name, permissions: [...def.permissions] } });
-    if (key === 'ADMIN') adminRoleId = role.id;
-  }
-
-  // Sectores de guardado de la planilla de stock (tarea 3.1)
-  await createDefaultStorageAreas(prisma, restaurant.id);
-
-  const password = await bcrypt.hash(adminPass, ROUNDS);
-  const admin = await prisma.user.create({
-    data: {
-      restaurantId: restaurant.id,
-      username: adminUser,
-      email: `${adminUser}@${restaurant.id}.restos.local`,
-      password,
-      name: adminName,
-      role: UserRole.ADMIN,
-      roleId: adminRoleId,
-    },
-  });
 
   console.log('\n✅ Listo. Datos para el primer login:');
   console.log(`   ID de restaurante : ${restaurant.id}`);
