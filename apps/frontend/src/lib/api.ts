@@ -1513,7 +1513,9 @@ export type AuditAction =
   | 'inventory.restock' | 'inventory.consume' | 'inventory.update' | 'inventory.delete'
   | 'inventory.adjust' | 'inventory.count.close' | 'inventory.count.cancel'
   | 'user.create' | 'user.update' | 'user.toggle' | 'user.delete'
-  | 'role.create' | 'role.update' | 'role.delete';
+  | 'role.create' | 'role.update' | 'role.delete'
+  | 'platform.restaurant.create' | 'platform.restaurant.update' | 'platform.restaurant.toggle'
+  | 'platform.user.create' | 'platform.user.toggle' | 'platform.user.password';
 
 export interface AuditEntry {
   id: number;

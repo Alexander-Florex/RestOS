@@ -34,6 +34,11 @@ model Restaurant {
   /// Impresora de la comandera: nombre en Windows (USB) o IP de red ("192.168.1.50" o "192.168.1.50:9100").
   /// Vacío = no se imprime en papel (solo se ve en la pantalla Comandera).
   printerName     String?        @db.VarChar(120)
+  /// Acceso habilitado. El super administrador lo da de baja (nadie del restaurante
+  /// puede entrar) sin borrar datos; se puede reactivar.
+  active          Boolean        @default(true)
+  disabledAt      DateTime?
+  disabledReason  String?        @db.VarChar(500)
   suppliers       Supplier[]
   createdAt       DateTime       @default(now())
   // La base tiene DEFAULT CURRENT_TIMESTAMP (migraciones multitenant y menu_categories): se declara para que esquema y base coincidan (tarea 0.8)
@@ -1009,6 +1014,22 @@ model AuditLog {
   @@index([restaurantId, action])
   @@index([restaurantId, entity, entityId])
   @@map("audit_logs")
+}
+
+// ── Super administradores de la plataforma ──
+// El dueño del sistema: no pertenece a ningún restaurante. Da de alta restaurantes,
+// les crea usuarios y les corta el acceso. Se crean por consola (npm run superadmin).
+model PlatformAdmin {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique @db.VarChar(100)
+  name        String    @db.VarChar(120)
+  password    String
+  active      Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("platform_admins")
 }
 
 // ── Historial de precios de insumos (tarea 2.5) ──
