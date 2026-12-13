@@ -34,6 +34,7 @@ import { usersRouter } from './modules/users/users.routes.js';
 import { rolesRouter } from './modules/roles/roles.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
 import { systemRouter } from './modules/system/system.routes.js';
+import { platformRouter } from './modules/platform/platform.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { prisma } from './lib/prisma.js';
 import { requestId } from './middleware/request-id.js';
@@ -156,6 +157,7 @@ export function buildApp(): Express {
   app.use('/api/roles',        rolesRouter);
   app.use('/api/audit',        auditRouter);
   app.use('/api/system',       systemRouter);
+  app.use('/api/platform',     platformRouter);
 
   // ── Pantallas (build de Vite) servidas por el mismo servidor (tarea 6.1) ──
   const dist = frontendDist();

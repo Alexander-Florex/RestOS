@@ -21,7 +21,7 @@ const GROUPS: Array<{ id: string; label: string; actions: string }> = [
   { id: 'cambios', label: 'Cambios y rehechos', actions: 'order.item' },
   { id: 'carta',   label: 'Carta y precios',   actions: 'menu' },
   { id: 'stock',   label: 'Stock',             actions: 'inventory' },
-  { id: 'cuentas', label: 'Usuarios y roles',  actions: 'user,role' },
+  { id: 'cuentas', label: 'Usuarios y roles',  actions: 'user,role,platform' },
 ];
 
 const ACTION_LABEL: Record<string, { label: string; tone: string }> = {
@@ -50,10 +50,16 @@ const ACTION_LABEL: Record<string, { label: string; tone: string }> = {
   'role.create':       { label: 'Rol creado',           tone: 'bg-white/[0.08] text-foreground/80' },
   'role.update':       { label: 'Rol modificado',       tone: 'bg-white/[0.08] text-foreground/80' },
   'role.delete':       { label: 'Rol borrado',          tone: 'bg-rose-500/15 text-rose-300' },
+  'platform.restaurant.create': { label: 'Alta del restaurante', tone: 'bg-violet-500/15 text-violet-300' },
+  'platform.restaurant.update': { label: 'Datos del restaurante', tone: 'bg-violet-500/15 text-violet-300' },
+  'platform.restaurant.toggle': { label: 'Acceso del restaurante', tone: 'bg-violet-500/15 text-violet-300' },
+  'platform.user.create':   { label: 'Usuario creado (soporte)', tone: 'bg-violet-500/15 text-violet-300' },
+  'platform.user.toggle':   { label: 'Usuario (des)activado (soporte)', tone: 'bg-violet-500/15 text-violet-300' },
+  'platform.user.password': { label: 'Contraseña cambiada (soporte)', tone: 'bg-violet-500/15 text-violet-300' },
 };
 
 const FIELD_LABEL: Record<string, string> = {
-  username: 'usuario', name: 'nombre', email: 'email', role: 'rol', active: 'activo',
+  username: 'usuario', name: 'nombre', email: 'email', role: 'rol', active: 'activo', phone: 'teléfono', address: 'dirección',
   quantity: 'cantidad', costPerUnit: 'costo', minStock: 'stock mínimo', price: 'precio', permissions: 'permisos',
 };
 
@@ -121,6 +127,18 @@ function summary(e: AuditEntry): string {
     case 'role.create':
     case 'role.delete':
       return `${(a.name ?? b.name)} · ${((a.permissions ?? b.permissions) ?? []).length} permisos`;
+    case 'platform.restaurant.create':
+      return `${a.name} · primer Administrador ${a.adminName} (${a.adminUsername})`;
+    case 'platform.restaurant.update':
+      return Object.keys(a).map(k => `${FIELD_LABEL[k] ?? k}: ${fmt(b[k])} → ${fmt(a[k])}`).join(' · ');
+    case 'platform.restaurant.toggle':
+      return a.active ? 'Acceso reactivado' : `Dado de baja${e.reason ? ` · ${e.reason}` : ''}`;
+    case 'platform.user.create':
+      return `${a.name} (${a.username}) · rol ${a.role}`;
+    case 'platform.user.toggle':
+      return `${b.username}: ${a.active ? 'activado' : 'desactivado'}`;
+    case 'platform.user.password':
+      return `${b.username}: contraseña nueva`;
     default:
       return `${e.entity}${e.entityId ? ` #${e.entityId}` : ''}`;
   }

@@ -174,10 +174,11 @@ export const rolesService = {
 
     const user = await prisma.user.findFirst({
       where: { id: userId, restaurantId },
-      select: { active: true, roleId: true, roleRef: true },
+      select: { active: true, roleId: true, roleRef: true, restaurant: { select: { active: true } } },
     });
     const access: UserAccess = {
-      active: !!user?.active,
+      // Un restaurante dado de baja corta a todos sus usuarios (panel del super administrador)
+      active: !!user?.active && !!user.restaurant.active,
       roleId: user?.roleId ?? null,
       roleName: user?.roleRef?.name ?? null,
       isAdmin: user?.roleRef?.key === 'ADMIN',

@@ -51,6 +51,13 @@ export const AUDIT_ACTIONS = [
   'cash.movement',      // ingreso o egreso de efectivo (con motivo)
   'cash.close',         // cierre de caja con arqueo y diferencia
   'printing.settings',  // ancho de papel de la comandera
+  // Panel del super administrador (el usuario es el de la plataforma, no del restaurante)
+  'platform.restaurant.create',  // alta del restaurante con su primer Administrador
+  'platform.restaurant.update',  // datos del restaurante
+  'platform.restaurant.toggle',  // baja o reactivación del acceso (con motivo)
+  'platform.user.create',
+  'platform.user.toggle',        // activar / desactivar un usuario
+  'platform.user.password',      // contraseña nueva puesta por el super administrador
 ] as const;
 
 export type AuditAction = typeof AUDIT_ACTIONS[number];
@@ -65,6 +72,8 @@ export interface AuditEntry {
   reason?: string | null;
   /** Por defecto, el usuario del pedido HTTP en curso. */
   userId?: number | null;
+  /** Quién lo hizo cuando no es un usuario del restaurante (ej. "Super admin: Alex"). */
+  actorName?: string;
 }
 
 /** JSON plano y seguro: Decimal → string, fechas → ISO, sin contraseñas. */
@@ -81,7 +90,7 @@ export async function audit(db: Db, entry: AuditEntry): Promise<void> {
     data: {
       restaurantId: entry.restaurantId,
       userId: user ? userId : null,
-      userName: user?.name ?? null,
+      userName: user?.name ?? entry.actorName ?? null,
       action: entry.action,
       entity: entry.entity,
       entityId: entry.entityId ?? null,

@@ -76,6 +76,11 @@ export function disconnectUser(userId: number): void {
   io?.in(userRoom(userId)).disconnectSockets(true);
 }
 
+/** Corta las conexiones en tiempo real de todo un restaurante (al darlo de baja). */
+export function disconnectRestaurant(restaurantId: number): void {
+  io?.in(`restaurant-${restaurantId}`).disconnectSockets(true);
+}
+
 /** Devuelve el namespace del room de un restaurante para emitir eventos aislados por tenant. */
 export function ioRestaurant(restaurantId: number) {
   return getIO().to(`restaurant-${restaurantId}`);
